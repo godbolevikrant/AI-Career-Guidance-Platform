@@ -9,6 +9,7 @@ const studentRoutes = require('./routes/student.routes');
 const aiRoutes = require('./routes/ai.routes');
 const adminRoutes = require('./routes/admin.routes');
 const moduleRoutes = require('./routes/module.routes');
+const contactRoutes = require('./routes/contact.routes');
 
 const app = express();
 app.use(helmet());
@@ -21,6 +22,7 @@ app.use('/api/student', studentRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/modules', moduleRoutes);
+app.use('/api/contact', contactRoutes);
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(err.status || 500).json({ success: false, message: err.message || 'Server error' });

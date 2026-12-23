@@ -1,9 +1,9 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../services/api";
 
 export default function Contact() {
-  const [submitted, setSubmitted] = useState(false);
-
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -11,15 +11,48 @@ export default function Contact() {
     message: "",
   });
 
+  const [loading, setLoading] = useState(false);
+  const [alert, setAlert] = useState({
+    type: "",
+    message: "",
+  });
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setSubmitted(false);
+    setAlert({ type: "", message: "" });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setForm({ name: "", email: "", subject: "", message: "" });
+    setLoading(true);
+    setAlert({ type: "", message: "" });
+
+    try {
+      const response = await api.post("/contact", form);
+
+      setAlert({
+        type: "success",
+        message:
+          response.data.message ||
+          "Your message has been submitted successfully.",
+      });
+
+      setForm({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      setAlert({
+        type: "danger",
+        message:
+          error.response?.data?.message ||
+          "Unable to submit your message. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const contactInfo = [
@@ -60,7 +93,6 @@ export default function Contact() {
 
   return (
     <main>
-
       {/* HERO SECTION */}
       <section className="bg-body-tertiary">
         <div className="container py-5">
@@ -116,8 +148,12 @@ export default function Contact() {
                   <i className={`bi ${item.icon} fs-2 text-primary`}></i>
                 </div>
                 <h5 className="fw-bold mt-3">{item.title}</h5>
-                <p className="text-secondary small mb-2">{item.detail}</p>
-                <span className="fw-semibold text-primary small">{item.value}</span>
+                <p className="text-secondary small mb-2">
+                  {item.detail}
+                </p>
+                <span className="fw-semibold text-primary small">
+                  {item.value}
+                </span>
               </div>
             </div>
           ))}
@@ -128,7 +164,6 @@ export default function Contact() {
       <section className="bg-body-tertiary py-5">
         <div className="container">
           <div className="row g-5 align-items-start">
-
             <div className="col-lg-5">
               <span className="badge text-bg-primary px-3 py-2">
                 CONTACT FORM
@@ -186,9 +221,10 @@ export default function Contact() {
 
                 <form onSubmit={handleSubmit}>
                   <div className="row g-3">
-
                     <div className="col-md-6">
-                      <label className="form-label fw-semibold">Full Name</label>
+                      <label className="form-label fw-semibold">
+                        Full Name
+                      </label>
                       <input
                         type="text"
                         name="name"
@@ -196,12 +232,15 @@ export default function Contact() {
                         placeholder="Enter your name"
                         value={form.name}
                         onChange={handleChange}
+                        maxLength={100}
                         required
                       />
                     </div>
 
                     <div className="col-md-6">
-                      <label className="form-label fw-semibold">Email Address</label>
+                      <label className="form-label fw-semibold">
+                        Email Address
+                      </label>
                       <input
                         type="email"
                         name="email"
@@ -209,12 +248,15 @@ export default function Contact() {
                         placeholder="Enter your email"
                         value={form.email}
                         onChange={handleChange}
+                        maxLength={150}
                         required
                       />
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label fw-semibold">Subject</label>
+                      <label className="form-label fw-semibold">
+                        Subject
+                      </label>
                       <select
                         name="subject"
                         className="form-select form-select-lg"
@@ -233,7 +275,9 @@ export default function Contact() {
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label fw-semibold">Your Message</label>
+                      <label className="form-label fw-semibold">
+                        Your Message
+                      </label>
                       <textarea
                         name="message"
                         className="form-control"
@@ -241,6 +285,7 @@ export default function Contact() {
                         placeholder="Write your message here..."
                         value={form.message}
                         onChange={handleChange}
+                        maxLength={3000}
                         required
                       ></textarea>
                     </div>
@@ -249,27 +294,41 @@ export default function Contact() {
                       <button
                         type="submit"
                         className="btn btn-primary btn-lg w-100"
+                        disabled={loading}
                       >
-                        Submit Message
-                        <i className="bi bi-send-fill ms-2"></i>
+                        {loading ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2"></span>
+                            Submitting...
+                          </>
+                        ) : (
+                          <>
+                            Submit Message
+                            <i className="bi bi-send-fill ms-2"></i>
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>
                 </form>
 
-                {submitted && (
-                  <div className="alert alert-success border-0 rounded-3 mt-4 mb-0">
-                    <i className="bi bi-check-circle-fill me-2"></i>
-                    <strong>Form validated successfully!</strong>
-                    <p className="small mb-0 mt-1">
-                      This is a demo form. Your message has not been
-                      sent or stored. Connect a backend API to receive messages.
-                    </p>
+                {alert.message && (
+                  <div
+                    className={`alert alert-${alert.type} border-0 rounded-3 mt-4 mb-0`}
+                    role="alert"
+                  >
+                    <i
+                      className={`bi ${
+                        alert.type === "success"
+                          ? "bi-check-circle-fill"
+                          : "bi-exclamation-triangle-fill"
+                      } me-2`}
+                    ></i>
+                    {alert.message}
                   </div>
                 )}
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -280,18 +339,29 @@ export default function Contact() {
           <span className="badge text-bg-primary px-3 py-2">
             QUICK HELP
           </span>
-          <h2 className="fw-bold display-6 mt-3">Frequently Asked Questions</h2>
+          <h2 className="fw-bold display-6 mt-3">
+            Frequently Asked Questions
+          </h2>
           <p className="text-secondary">
             Some answers to help you get started.
           </p>
         </div>
 
-        <div className="accordion mx-auto" id="contactFaq" style={{ maxWidth: 850 }}>
+        <div
+          className="accordion mx-auto"
+          id="contactFaq"
+          style={{ maxWidth: 850 }}
+        >
           {faqs.map(([question, answer], index) => (
-            <div className="accordion-item border-0 shadow-sm rounded-3 overflow-hidden mb-3" key={question}>
+            <div
+              className="accordion-item border-0 shadow-sm rounded-3 overflow-hidden mb-3"
+              key={question}
+            >
               <h2 className="accordion-header">
                 <button
-                  className={`accordion-button fw-semibold ${index !== 0 ? "collapsed" : ""}`}
+                  className={`accordion-button fw-semibold ${
+                    index !== 0 ? "collapsed" : ""
+                  }`}
                   type="button"
                   data-bs-toggle="collapse"
                   data-bs-target={`#contactFaq${index}`}
@@ -302,7 +372,9 @@ export default function Contact() {
 
               <div
                 id={`contactFaq${index}`}
-                className={`accordion-collapse collapse ${index === 0 ? "show" : ""}`}
+                className={`accordion-collapse collapse ${
+                  index === 0 ? "show" : ""
+                }`}
                 data-bs-parent="#contactFaq"
               >
                 <div className="accordion-body text-secondary lh-lg">
@@ -323,18 +395,23 @@ export default function Contact() {
             Ready to Build Your Future?
           </h2>
 
-          <p className="text-white-50 mx-auto mb-4" style={{ maxWidth: 550 }}>
+          <p
+            className="text-white-50 mx-auto mb-4"
+            style={{ maxWidth: 550 }}
+          >
             Start exploring your strengths, discover career opportunities
             and create your personalized learning roadmap.
           </p>
 
-          <Link to="/register" className="btn btn-light btn-lg px-4 fw-semibold">
+          <Link
+            to="/register"
+            className="btn btn-light btn-lg px-4 fw-semibold"
+          >
             Get Started Today
             <i className="bi bi-arrow-right ms-2"></i>
           </Link>
         </div>
       </section>
-
     </main>
   );
 }
