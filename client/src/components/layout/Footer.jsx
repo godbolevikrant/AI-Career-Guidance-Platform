@@ -1,0 +1,1 @@
+export default function Footer(){return <footer className="site-footer text-center py-4 mt-5"><div className="container small">© {new Date().getFullYear()} CareerPath AI · Career guidance powered by local AI</div></footer>;}

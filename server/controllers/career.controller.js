@@ -1,0 +1,2 @@
+const StudentProfile=require('../models/StudentProfile');const CareerRecommendation=require('../models/CareerRecommendation');const recommend=require('../services/career.service');
+exports.recommend=async(req,res,next)=>{try{const profile=await StudentProfile.findOne({user:req.user.id}).lean()||{};const recommendations=await recommend(profile);await CareerRecommendation.create({user:req.user.id,recommendations,profileSnapshot:profile});res.json({result:recommendations});}catch(e){next(e)}};

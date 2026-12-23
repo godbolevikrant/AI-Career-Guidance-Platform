@@ -1,0 +1,11 @@
+const router=require('express').Router();
+const c=require('../controllers/ai.controller');
+const {protect}=require('../middleware/auth.middleware');
+router.use(protect);
+router.post('/skills',c.skills);
+router.post('/career',c.career);
+router.post('/roadmap',c.roadmap);
+router.post('/interview',c.interview);
+router.get('/interview/history',c.history);
+router.post('/chat',c.chat);
+module.exports=router;

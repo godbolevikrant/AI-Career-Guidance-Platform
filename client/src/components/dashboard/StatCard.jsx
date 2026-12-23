@@ -1,0 +1,1 @@
+export default function StatCard({label,value,caption}){return <div className="feature-card h-100"><div className="text-secondary small">{label}</div><div className="display-6 fw-bold">{value}</div>{caption&&<div className="small text-secondary">{caption}</div>}</div>}

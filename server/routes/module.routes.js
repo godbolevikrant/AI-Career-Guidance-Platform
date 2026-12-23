@@ -1,0 +1,10 @@
+const router=require('express').Router();const{protect}=require('../middleware/auth.middleware');
+const skills=require('../controllers/skill.controller');const careers=require('../controllers/career.controller');const roadmap=require('../controllers/roadmap.controller');const interview=require('../controllers/interview.controller');const chatbot=require('../controllers/chatbot.controller');
+router.use(protect);
+router.post('/skills/analyze',skills.analyze);
+router.post('/careers/recommend',careers.recommend);
+router.post('/roadmaps/generate',roadmap.generate);
+router.post('/interviews/generate',interview.generate);
+router.get('/interviews/history',interview.history);
+router.post('/chatbot/message',chatbot.chat);
+module.exports=router;

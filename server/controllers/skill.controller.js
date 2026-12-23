@@ -1,0 +1,2 @@
+const StudentProfile=require('../models/StudentProfile');const SkillAssessment=require('../models/SkillAssessment');const analyze=require('../services/skill.service');
+exports.analyze=async(req,res,next)=>{try{const profile=await StudentProfile.findOne({user:req.user.id}).lean()||{};const analysis=await analyze(profile);await SkillAssessment.create({user:req.user.id,analysis,profileSnapshot:profile});res.json({result:analysis});}catch(e){next(e)}};
